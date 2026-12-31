@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/vazirmatn';
+@import '@fontsource-variable/fredoka';
+@import '@fontsource/andika/400.css'; /* covers IPA, which Fredoka lacks */
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --font-sans: 'Vazirmatn Variable', sans-serif;
+  --font-en: 'Fredoka Variable', 'Vazirmatn Variable', sans-serif;
+  --font-ipa: 'Andika', sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-hero: var(--hero);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-tone: var(--tone);
+  --color-tone-soft: color-mix(in oklab, var(--tone) var(--soft), var(--surface));
+  --color-tone-stage: color-mix(in oklab, var(--tone) var(--stage), var(--page));
+  --color-aubergine: #2b1242;
+}
+
+:root {
+  --page: #fbeef6;
+  --surface: #ffffff;
+  --ink: #2b1242;
+  --muted: #67507c;
+  --hero: #ffc629;
+  --action: #2b1242;
+  --on-action: #ffffff;
+  --soft: 30%;
+  --stage: 100%;
+  --tone: #ffc629;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --page: #1c0e2c;
+  --surface: #32204a;
+  --ink: #fbf1ff;
+  --muted: #c6b3dc;
+  --hero: #472472;
+  --action: #ffc629;
+  --on-action: #2b1242;
+  --soft: 22%;
+  --stage: 32%;
+  color-scheme: dark;
+}
+
+/* Every session color is light enough to carry aubergine text at 4.5:1 or better. */
+[data-tone='0'] { --tone: #ff9a3d; }
+[data-tone='1'] { --tone: #3fd0b6; }
+[data-tone='2'] { --tone: #b79bff; }
+[data-tone='3'] { --tone: #ff8fb5; }
+[data-tone='4'] { --tone: #6cc3ff; }
+[data-tone='5'] { --tone: #9bdb4d; }
+[data-tone='6'] { --tone: #ffc93c; }
+[data-tone='7'] { --tone: #f0a0ee; }
+
+@layer base {
+  html { background: var(--page); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font-sans); overscroll-behavior-y: none; }
+  button, a { touch-action: manipulation; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+}
+
+/* Soft buttons: they squash like the mascot when a thumb lands on them. */
+.squish {
+  user-select: none;
+  box-shadow: inset 0 -5px 0 rgb(43 18 66 / .16);
+  transition: transform .28s cubic-bezier(.3, 1.9, .5, 1), box-shadow .12s;
+}
+.squish:active {
+  transform: scale(1.025, .92);
+  box-shadow: inset 0 4px 0 rgb(43 18 66 / .2);
+  transition-duration: .07s;
+}
+
+/* On aubergine the pressed edge has to be lighter, not darker. */
+.squish-deep { box-shadow: inset 0 -5px 0 rgb(255 255 255 / .16); }
+[data-theme='dark'] .squish-deep { box-shadow: inset 0 -5px 0 rgb(43 18 66 / .18); }
+
+/* Flashcard */
+.scene { perspective: 1300px; }
+.flipper { transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
+.flipper[data-flipped='true'] { transform: rotateY(180deg); }
+.face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face-back { transform: rotateY(180deg); }
+@keyframes deal { from { transform: translateY(18px) scale(.94); } }
+.deal { animation: deal .32s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* Mascot */
+.m-top, .m-bottom, .m-arm { transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); transform-box: fill-box; transform-origin: center; }
+.m-eyes { transform-box: fill-box; transform-origin: center; }
+@keyframes m-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes m-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-16px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.06, .92); } }
+@keyframes m-wobble { 0%, 100% { transform: none; } 25% { transform: rotate(-5deg); } 60% { transform: rotate(4deg); } }
+@keyframes m-breathe { 50% { transform: scale(1.02, .97); } }
+@keyframes m-zzz { 0% { opacity: 0; transform: translate(0, 6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+.mascot { overflow: visible; }
+.mascot > g { transform-origin: 70px 118px; }
+.mascot[data-mood='idle'] .m-eyes { animation: m-blink 4.5s infinite; }
+.mascot[data-mood='happy'] > g { animation: m-hop .55s 2; }
+.mascot[data-mood='oops'] > g { animation: m-wobble .5s; }
+.mascot[data-mood='sleep'] > g { animation: m-breathe 3.4s ease-in-out infinite; }
+.m-z { animation: m-zzz 2.8s ease-out infinite; }
+
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.pop { animation: pop .3s cubic-bezier(.3, 1.8, .5, 1); }
+
+@keyframes fall { from { transform: translateY(-12vh) rotate(var(--r)); } to { transform: translateY(112vh) rotate(calc(var(--r) + 400deg)); } }
+.confetti i { position: absolute; top: 0; animation: fall var(--d) var(--w) cubic-bezier(.3, .2, .7, .8) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  .confetti { display: none; }
+}

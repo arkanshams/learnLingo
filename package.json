@@ -1,0 +1,12 @@
+{
+  "name": "learn-lingo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "build:web": "npm run build -w web",
+    "typecheck": "npm run typecheck -w web"
+  }
+}
