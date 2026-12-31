@@ -1,2 +1,6 @@
 export * from './types.ts'
 export * from './leitner.ts'
+export * from './normalize.ts'
+export * from './parse.ts'
+export * from './quiz.ts'
+export * from './search.ts'

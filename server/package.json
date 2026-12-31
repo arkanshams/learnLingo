@@ -1,0 +1,27 @@
+{
+  "name": "@learn-lingo/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "build": "tsc --noEmit && esbuild src/index.ts src/set-password.ts --bundle --platform=node --format=esm --target=node22 --outdir=dist --external:better-sqlite3 --external:fastify --external:@fastify/*",
+    "start": "node --env-file=.env dist/index.js",
+    "set-password": "tsx src/set-password.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/static": "^11.0.0",
+    "@learn-lingo/shared": "^0.1.0",
+    "better-sqlite3": "^13.2.0",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "*",
+    "@types/node": "^22",
+    "esbuild": "*",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2"
+  }
+}
