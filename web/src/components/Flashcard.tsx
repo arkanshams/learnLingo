@@ -82,7 +82,7 @@ export function Flashcard({ card, flipped, answered, onFlip, onSwipe, onGone, re
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <p dir="ltr" lang="en" className={`font-en font-semibold max-w-full leading-tight text-balance break-words ${wordSize(word.text)}`}>{word.text}</p>
             {word.phonetic && <p dir="ltr" className="font-ipa text-xl text-muted">{word.phonetic}</p>}
-            <Speaker text={word.text} className="mt-2 size-14 bg-tone-soft text-ink" />
+            <Speaker word={word} className="mt-2 size-14 bg-tone-soft text-ink" />
           </div>
           <p className="text-center text-sm text-muted">لمس کن تا معنیش رو ببینی</p>
         </div>
@@ -92,7 +92,7 @@ export function Flashcard({ card, flipped, answered, onFlip, onSwipe, onGone, re
             {[word, ...synonyms].map((w, i) => (
               <div key={w.id} className={`flex min-h-14 shrink-0 items-center gap-3 rounded-full py-1 pr-1 pl-5 ${i === 0 ? 'text-3xl font-semibold' : 'bg-tone-soft text-xl font-medium'}`}>
                 <span className="min-w-0 flex-1">{w.text}</span>
-                <Speaker text={w.text} className={i === 0 ? 'bg-tone-soft text-ink' : undefined} />
+                <Speaker word={w} className={i === 0 ? 'bg-tone-soft text-ink' : undefined} />
               </div>
             ))}
           </div>

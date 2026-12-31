@@ -2,17 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Confetti } from '../components/Confetti.tsx'
 import { Flashcard, type FlashcardHandle } from '../components/Flashcard.tsx'
-import { AgainIcon, CheckIcon, CloseIcon } from '../components/Icons.tsx'
-import { Mascot, type Mood } from '../components/Mascot.tsx'
+import { AgainIcon, CheckIcon } from '../components/Icons.tsx'
+import { Mascot } from '../components/Mascot.tsx'
+import { Stage, type Reaction } from '../components/Stage.tsx'
 import { fa } from '../lib/fa.ts'
-import { useStore, type Card } from '../store.tsx'
+import { saveAnswer, useStore, type Card } from '../store.tsx'
 
 const cheers = ['آفرین!', 'ایول!', 'همینه!', 'دمت گرم!', 'عالی بود!']
 const comforts = ['اشکال نداره، دوباره می‌بینیمش', 'حالا دیگه می‌شناسیش', 'با تکرار جا می‌افته']
 const pick = (list: string[], n: number) => list[n % list.length]!
 
 export function Run({ sessionId }: { sessionId: string | null }) {
-  const { deck, answer } = useStore()
+  const { deck } = useStore()
   const [, go] = useLocation()
   const [cards, setCards] = useState<Card[]>(() => deck(sessionId))
   const [scheduled, setScheduled] = useState(sessionId === null)
@@ -21,16 +22,16 @@ export function Run({ sessionId }: { sessionId: string | null }) {
   /** «بلد نبودم» on an unopened card shows the answer first, then waits for «بعدی». */
   const [revealed, setRevealed] = useState(false)
   const [missed, setMissed] = useState<Card[]>([])
-  const [react, setReact] = useState<{ mood: Mood; text: string; n: number } | null>(null)
+  const [react, setReact] = useState<Reaction | null>(null)
   const handle = useRef<FlashcardHandle>(null)
   const card = cards[at]
 
   const record = useCallback((correct: boolean) => {
     if (!card) return
-    answer(card.word.id, correct, scheduled)
+    void saveAnswer(card.word.id, correct, scheduled)
     if (!correct) setMissed((m) => [...m, card])
     setReact((r) => ({ mood: correct ? 'happy' : 'oops', text: pick(correct ? cheers : comforts, at), n: (r?.n ?? 0) + 1 }))
-  }, [answer, at, card, scheduled])
+  }, [at, card, scheduled])
 
   /** True when the card may leave now. */
   const respond = useCallback((correct: boolean): boolean => {
@@ -70,25 +71,8 @@ export function Run({ sessionId }: { sessionId: string | null }) {
   }
 
   return (
-    <main data-tone={card.session.color}
-      className="flex h-dvh flex-col bg-tone-stage px-5 pt-[max(.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-colors duration-300">
-      <header className="flex items-center gap-3 text-aubergine dark:text-ink">
-        <button type="button" onClick={() => go(scheduled ? '/' : '/practice')} aria-label="بستن تمرین"
-          className="-mr-2 grid size-12 place-items-center rounded-full transition-transform active:scale-90"><CloseIcon /></button>
-        <div role="progressbar" aria-valuemin={0} aria-valuemax={cards.length} aria-valuenow={at} aria-label="پیشرفت تمرین"
-          className="h-3.5 flex-1 overflow-hidden rounded-full bg-aubergine/15 dark:bg-white/15">
-          <div className="h-full rounded-full bg-aubergine transition-[width] duration-300 dark:bg-tone" style={{ width: `${(at / cards.length) * 100}%` }} />
-        </div>
-        <span className="min-w-14 text-left text-sm font-bold">{fa(at + 1)} از {fa(cards.length)}</span>
-      </header>
-
-      <div className="relative z-10 mt-2 flex h-[88px] shrink-0 items-end gap-2">
-        <Mascot key={react?.n ?? 0} mood={react?.mood ?? 'idle'} className="mr-3 -mb-1.5 h-[88px] shrink-0" />
-        <p aria-live="polite" className="mb-8 min-w-0">
-          {react && <span key={react.n} className="pop inline-block rounded-[20px] rounded-br-md bg-surface px-4 py-2 font-bold">{react.text}</span>}
-        </p>
-      </div>
-
+    <Stage tone={card.session.color} at={at} total={cards.length} label="تمرین" reaction={react}
+      onClose={() => go(scheduled ? '/' : '/practice')}>
       <div className="relative max-h-[38rem] min-h-0 flex-1">
         {at + 1 < cards.length && <div aria-hidden="true" className="absolute inset-x-4 inset-y-0 translate-y-3 rounded-[36px] bg-surface opacity-55" />}
         <Flashcard key={`${at}-${card.word.id}`} ref={handle} card={card} flipped={flipped} answered={revealed}
@@ -108,7 +92,7 @@ export function Run({ sessionId }: { sessionId: string | null }) {
           </>
         )}
       </div>
-    </main>
+    </Stage>
   )
 }
 
