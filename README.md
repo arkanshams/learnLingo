@@ -88,6 +88,41 @@ npm run build
 
 بعد اپ را دوباره اجرا کنید. تغییرهای دیتابیس موقع شروع، خودکار و داخل تراکنش انجام می‌شوند. کلمه‌ها و پیشرفت کاربران سر جایشان می‌مانند. روی گوشی‌ها پیام «نسخه‌ی تازه آماده‌ست» نشان داده می‌شود.
 
+### سرور کوچک
+
+روی سروری با رم کم، اپ را روی کامپیوتر خودتان بسازید و بسته‌ی آماده را بفرستید. فایل‌های پوشه‌ی `deploy` برای `learnlingo.ashams.top` و لینوکس x64 نوشته شده‌اند. برای هر به‌روزرسانی، روی کامپیوتر:
+
+</div>
+
+```bash
+node deploy/pack.mjs
+scp deploy/dist/learnlingo.tar.gz root@SERVER_IP:/root/
+```
+
+<div dir="rtl">
+
+و بعد روی سرور، با کاربر root:
+
+</div>
+
+```bash
+cd /root && rm -rf learnlingo-deploy && tar -xzf learnlingo.tar.gz --no-same-owner
+bash learnlingo-deploy/2-install.sh
+```
+
+<div dir="rtl">
+
+کلمه‌ها، رمز و تنظیمات سر جایشان می‌مانند. برای تغییر رمز روی این سرور:
+
+</div>
+
+```bash
+node /var/www/learnlingo/app/server/dist/set-password.js /var/www/learnlingo/.env
+systemctl restart learnlingo
+```
+
+<div dir="rtl">
+
 ### توسعه
 
 هر کدام از دو دستور اول را در یک ترمینال جدا اجرا کنید:
@@ -178,6 +213,29 @@ npm run build
 ```
 
 Then restart the app. Database changes run automatically at startup, inside a transaction. Words and everyone's progress are kept. Phones show a message when the new version is ready.
+
+### Small servers
+
+On a server with little memory, build on your own computer and send the ready package. The files in `deploy` are written for `learnlingo.ashams.top` and Linux x64. For each update, on your computer:
+
+```bash
+node deploy/pack.mjs
+scp deploy/dist/learnlingo.tar.gz root@SERVER_IP:/root/
+```
+
+Then on the server, as root:
+
+```bash
+cd /root && rm -rf learnlingo-deploy && tar -xzf learnlingo.tar.gz --no-same-owner
+bash learnlingo-deploy/2-install.sh
+```
+
+Words, the password and settings are kept. To change the password on this server:
+
+```bash
+node /var/www/learnlingo/app/server/dist/set-password.js /var/www/learnlingo/.env
+systemctl restart learnlingo
+```
 
 ### Development
 
