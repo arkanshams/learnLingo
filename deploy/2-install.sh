@@ -2,7 +2,7 @@
 # Installs the app, or replaces it with this version. Words and settings are kept.
 set -euo pipefail
 cd "$(dirname "$0")"
-base=/opt/learnlingo
+base=/var/www/learnlingo
 
 if ! systemctl cat learnlingo.service >/dev/null 2>&1 && ss -ltnH | awk '{print $4}' | grep -q ':3100$'; then
   echo "Port 3100 is already in use. Nothing was changed."; exit 1
@@ -21,8 +21,8 @@ if [ ! -f "$base/.env" ]; then
   cat > "$base/.env" <<'ENV'
 HOST=127.0.0.1
 PORT=3100
-DATABASE_PATH=/opt/learnlingo/data/learn-lingo.db
-WEB_DIR=/opt/learnlingo/app/web
+DATABASE_PATH=/var/www/learnlingo/data/learn-lingo.db
+WEB_DIR=/var/www/learnlingo/app/web
 ADMIN_PASSWORD_HASH=
 ENV
 fi

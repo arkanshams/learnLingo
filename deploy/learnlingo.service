@@ -6,8 +6,8 @@ Wants=network-online.target
 [Service]
 User=learnlingo
 Group=learnlingo
-WorkingDirectory=/opt/learnlingo/app/server
-EnvironmentFile=/opt/learnlingo/.env
+WorkingDirectory=/var/www/learnlingo/app/server
+EnvironmentFile=/var/www/learnlingo/.env
 ExecStart=/usr/bin/node --max-old-space-size=96 dist/index.js
 Restart=on-failure
 RestartSec=5
@@ -21,7 +21,7 @@ CPUWeight=50
 
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/opt/learnlingo/data
+ReadWritePaths=/var/www/learnlingo/data
 ProtectHome=true
 PrivateTmp=true
 PrivateDevices=true

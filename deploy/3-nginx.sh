@@ -18,7 +18,7 @@ apply() {
 
 if [ ! -f "/etc/letsencrypt/live/$domain/fullchain.pem" ]; then
   cp nginx-http.conf "$file"; apply
-  certbot certonly --non-interactive --webroot -w /opt/learnlingo/acme -d "$domain" --deploy-hook "nginx -t -q && systemctl reload nginx"
+  certbot certonly --non-interactive --webroot -w /var/www/learnlingo/acme -d "$domain" --deploy-hook "nginx -t -q && systemctl reload nginx"
 fi
 cat nginx-http.conf nginx-https.conf > "$file"; apply
 sleep 1
