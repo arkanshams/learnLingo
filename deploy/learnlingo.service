@@ -1,0 +1,34 @@
+[Unit]
+Description=learn Lingo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=learnlingo
+Group=learnlingo
+WorkingDirectory=/opt/learnlingo/app/server
+EnvironmentFile=/opt/learnlingo/.env
+ExecStart=/usr/bin/node --max-old-space-size=96 dist/index.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+# The server is small and shared: under pressure this app gives way first.
+MemoryHigh=200M
+MemoryMax=260M
+OOMScoreAdjust=500
+CPUWeight=50
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/learnlingo/data
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
