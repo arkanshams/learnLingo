@@ -1,8 +1,14 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from 'node:crypto'
 import type { Db } from './db.ts'
 
-const derive = (password: string, salt: Buffer, length: number, o: ScryptOptions) =>
-  new Promise<Buffer>((ok, fail) => scrypt(password.normalize('NFKC'), salt, length, { ...o, maxmem: 256 * 1024 * 1024 }, (e, k) => (e ? fail(e) : ok(k))))
+// Each check needs 64 MB, so they run one at a time: the server has little memory to spare.
+let queue: Promise<unknown> = Promise.resolve()
+const derive = (password: string, salt: Buffer, length: number, o: ScryptOptions): Promise<Buffer> => {
+  const result = queue.then(() => new Promise<Buffer>((ok, fail) =>
+    scrypt(password.normalize('NFKC'), salt, length, { ...o, maxmem: 256 * 1024 * 1024 }, (e, k) => (e ? fail(e) : ok(k)))))
+  queue = result.catch(() => {})
+  return result
+}
 
 /** scrypt:N:r:p:salt:key. No "$", so it is safe in env files. */
 export async function hashPassword(password: string, N = 65536): Promise<string> {
