@@ -1,122 +1,127 @@
+import { useId } from 'react'
+
 export type Mood = 'idle' | 'happy' | 'oops' | 'sleep' | 'offline'
 
-const INK = '#2b1242'
-const LINE = 'var(--m-line)'
-const TOP_SKIN = 'var(--m-top)', BOTTOM_SKIN = 'var(--m-bottom)', BOTTOM_SHADE = 'var(--m-bottom-shade)'
-const edge = { stroke: LINE, strokeWidth: 4, strokeLinejoin: 'round' } as const
-const ink = { fill: 'none', stroke: INK, strokeWidth: 5, strokeLinecap: 'round' } as const
+const TOP = 'var(--m-top)', BOTTOM = 'var(--m-bottom)', LINE = 'var(--m-line)', PAPER = '#fff4e3', INK = '#2b1242'
 
-const Limb = ({ d }: { d: string }) => (
+/** Halftone shading, like cheap print: dots that grow toward the bottom right. */
+function halftone(x0: number, y0: number, w: number, h: number) {
+  let d = ''
+  for (let row = 0, y = y0; y <= y0 + h; row++, y += 4.6) {
+    for (let x = x0 + (row % 2) * 2.7; x <= x0 + w; x += 5.4) {
+      const r = 3.1 * (((y - y0) / h) * 0.8 + ((x - x0) / w) * 0.5 - 0.48)
+      if (r > 0.45) d += `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0`
+    }
+  }
+  return d
+}
+const TOP_DOTS = halftone(30, 32, 152, 60), BOTTOM_DOTS = halftone(40, 94, 132, 46)
+
+/** The two halves are strokes, so they can bend: "=" at rest, "≈" when the answer was only close. */
+const bars: Record<Mood, [string, string]> = {
+  idle: ['M58 62H154', 'M62 117H150'],
+  happy: ['M58 60H154', 'M62 113Q106 125 150 113'],
+  oops: ['M56 66C74 46 92 52 106 62S140 78 156 58', 'M60 121C76 105 92 108 106 117S136 130 152 113'],
+  sleep: ['M58 64H154', 'M62 117H150'],
+  offline: ['M58 62H154', 'M62 117H150'],
+}
+
+const Bar = ({ id, d, width, color, dots, dotColor }: { id: string; d: string; width: number; color: string; dots: string; dotColor: string }) => (
   <g fill="none" strokeLinecap="round">
-    <path d={d} stroke={LINE} strokeWidth="19" />
-    <path d={d} stroke={BOTTOM_SKIN} strokeWidth="11" />
+    <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="212" height="180"><path d={d} stroke="#fff" strokeWidth={width} /></mask>
+    <path d={d} stroke={color} strokeWidth={width} />
+    <path d={dots} fill={dotColor} mask={`url(#${id})`} />
   </g>
 )
-const Hand = ({ x, y }: { x: number; y: number }) => <circle cx={x} cy={y} r="10.5" fill={BOTTOM_SKIN} {...edge} />
 
-const TOP = 'M60 40C88 30 130 31 154 38C178 45 186 62 180 82C174 99 148 104 106 104C64 104 38 101 32 83C26 63 36 47 60 40Z'
-const TOP_SHADE = 'M32 83C38 101 64 104 106 104C148 104 174 99 180 82C182 77 183 72 182 68C174 86 148 92 106 92C64 92 38 90 30 70C30 75 31 79 32 83Z'
-const BOTTOM = 'M70 110C94 105 118 105 142 110C164 114 173 127 169 141C164 157 140 161 106 161C72 161 48 157 43 141C39 127 48 114 70 110Z'
-const BELLY_SHADE = 'M43 141C48 157 72 161 106 161C140 161 164 157 169 141C170 138 170 135 170 132C161 146 138 150 106 150C74 150 51 147 42 133C42 136 42 138 43 141Z'
-/** An opening quotation mark; it wears two. */
-const QUOTE = 'M128 42C118 24 126 4 143 4C154 4 160 12 158 20C156 29 148 32 141 29C138 33 138 37 140 42Z'
-
-/** One eye is bigger than the other. Nobody knows why. */
-const EYES = [{ x: 82, y: 59, r: 23 }, { x: 135, y: 62, r: 16 }]
-const look: Record<Mood, [number, number][]> = {
-  idle: [[2, 1], [1, 1]], happy: [[0, 0], [0, 0]], oops: [[-5, 4], [4, -4]], sleep: [[0, 0], [0, 0]], offline: [[3, 7], [2, 5]],
-}
-
-function Eyes({ mood }: { mood: Mood }) {
-  return EYES.map(({ x, y, r }, i) => {
-    if (mood === 'happy') return <path key={x} d={`M${x - r * 0.62} ${y + 4}q${r * 0.62} ${-r * 0.95} ${r * 1.24} 0`} {...ink} strokeWidth="6" />
-    if (mood === 'sleep') return <path key={x} d={`M${x - r * 0.62} ${y}q${r * 0.62} ${r * 0.65} ${r * 1.24} 0`} {...ink} strokeWidth="5.5" />
-    const [dx, dy] = look[mood][i]!
-    return (
-      <g key={x} className="m-eye">
-        <circle cx={x} cy={y} r={r} fill="#fff" />
-        <g className={i ? 'm-look m-look-small' : 'm-look'}>
-          <circle cx={x + dx} cy={y + dy} r={r * 0.62} fill={INK} />
-          <circle cx={x + dx + r * 0.22} cy={y + dy - r * 0.24} r={r * 0.21} fill="#fff" />
-          <circle cx={x + dx - r * 0.22} cy={y + dy + r * 0.24} r={r * 0.1} fill="#fff" />
-        </g>
+/** Heavy lids: interested, not amazed. `open` is how much of the circle shows. */
+function Eye({ id, x, y, r, open, tilt, look }: { id: string; x: number; y: number; r: number; open: number; tilt: number; look: [number, number] }) {
+  const lid = y - r + 2 * r * (1 - open)
+  return (
+    <g className="m-eye">
+      <clipPath id={id}><rect x={x - 2 * r} y={lid} width={4 * r} height={3 * r} transform={`rotate(${tilt} ${x} ${lid})`} /></clipPath>
+      <g clipPath={`url(#${id})`}>
+        <circle cx={x} cy={y} r={r} fill={PAPER} />
+        <circle className="m-look" cx={x + look[0]} cy={y + look[1]} r={r * 0.5} fill={INK} />
       </g>
-    )
-  })
+    </g>
+  )
 }
+const Shut = ({ x, y, r, bend }: { x: number; y: number; r: number; bend: number }) => (
+  <path d={`M${x - r} ${y}q${r} ${bend} ${2 * r} 0`} fill="none" stroke={PAPER} strokeWidth="4.5" strokeLinecap="round" />
+)
 
-/** The mouth is whatever lies between the two halves. */
-function Mouth({ mood }: { mood: Mood }) {
+const Line = ({ d }: { d: string }) => <path d={d} fill="none" stroke={LINE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+const Shoe = ({ x, y, flip, turn = 0 }: { x: number; y: number; flip?: boolean; turn?: number }) => (
+  <path transform={`translate(${x} ${y}) rotate(${turn}) scale(${flip ? -1 : 1} 1)`} d="M4 -7V5H-17C-17 -2 -10 -4 -4 -7Z" fill={LINE} stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
+)
+const Cup = ({ x, y, steam }: { x: number; y: number; steam?: boolean }) => (
+  <g transform={`translate(${x} ${y})`} strokeLinecap="round" strokeLinejoin="round">
+    {steam && <g fill="none" stroke={LINE} strokeWidth="3"><path className="m-steam" d="M-4 -17q-5 -6 0 -12t0 -12" /><path className="m-steam m-steam-2" d="M5 -17q-5 -6 0 -12t0 -12" /></g>}
+    <path d="M10 -6h4a5 5 0 0 1 0 11h-5" fill="none" stroke={LINE} strokeWidth="4" />
+    <path d="M-11 -11H11L9 11H-9Z" fill={PAPER} stroke={LINE} strokeWidth="4" />
+  </g>
+)
+
+function Face({ mood, id }: { mood: Mood; id: string }) {
+  const [big, small] = [{ x: 88, y: 62, r: 17 }, { x: 130, y: 63, r: 12 }]
   switch (mood) {
-    case 'idle': return (
-      <g>
-        <path d="M62 88H150V112C150 130 130 137 106 137S62 130 62 112Z" fill={INK} />
-        <path d="M78 129C84 119 97 118 106 121C115 118 128 119 134 129C127 134 118 137 106 137S85 134 78 129Z" fill="#ff8fa6" />
-        <path d="M80 100H96V111a8 8 0 0 1-16 0Z" fill="#fff" />
-      </g>
-    )
-    case 'happy': return (
-      <g>
-        <path d="M56 78H156V116C156 139 134 148 106 148S56 139 56 116Z" fill={INK} />
-        <path d="M74 138C80 123 96 120 106 125C116 120 132 123 138 138C130 145 119 148 106 148S82 145 74 138Z" fill="#ff8fa6" />
-        <path d="M76 84H93V99a8.5 8.5 0 0 1-17 0Z" fill="#fff" />
-      </g>
-    )
-    case 'oops': return <path d="M86 88H130V116a22 17 0 0 1-44 0Z" fill={INK} />
-    default: return null
+    case 'idle': return <><Eye id={`${id}a`} {...big} open={0.8} tilt={-6} look={[3, 1]} /><Eye id={`${id}b`} {...small} open={0.72} tilt={4} look={[2, 1]} /></>
+    case 'happy': return <><Eye id={`${id}a`} {...big} y={60} open={0.9} tilt={-8} look={[3, 0]} /><Shut {...small} y={63} bend={-13} /></>
+    case 'oops': return <><Eye id={`${id}a`} {...big} x={82} y={57} open={0.8} tilt={-9} look={[6, 2]} /><Eye id={`${id}b`} {...small} x={128} y={68} open={0.82} tilt={12} look={[4, 0]} /></>
+    case 'sleep': return <><Shut {...big} r={14} y={66} bend={7} /><Shut {...small} r={10} y={67} bend={5} /></>
+    case 'offline': return <><Eye id={`${id}a`} {...big} open={0.62} tilt={0} look={[8, 2]} /><Eye id={`${id}b`} {...small} open={0.62} tilt={0} look={[6, 1]} /></>
   }
+}
+const mouths: Record<Mood, string> = {
+  idle: 'M90 117Q108 124 126 112', happy: 'M80 112Q106 130 132 112', oops: 'M96 115L116 119', sleep: 'M100 118H114', offline: 'M96 117H118',
 }
 
 /**
- * Hamham («هم‌هم»), species unknown. Its two halves are an equals sign: two different words, so two
- * different colors. Get an answer right and both halves turn the same color, because they mean the same.
+ * Hamham («هم‌هم»), species unknown, mood dry. Its two halves are an equals sign: two different words,
+ * two colors. Get an answer right and both halves turn the same color, because they mean the same.
  */
 export function Mascot({ mood = 'idle', className }: { mood?: Mood; className?: string }) {
-  const arms: Record<Mood, [string, number, number][]> = {
-    idle: [['M52 130Q30 131 25 146', 24, 149], ['M160 130Q182 131 187 146', 188, 149]],
-    happy: [['M52 128Q22 122 18 92', 17, 88], ['M160 128Q190 122 194 92', 195, 88]],
-    oops: [['M52 130Q30 133 28 148', 28, 151], ['M160 130Q200 126 190 90', 188, 86]],
-    sleep: [['M52 134Q36 140 34 152', 34, 155], ['M160 134Q176 140 178 152', 178, 155]],
-    offline: [['M52 132Q32 136 30 152', 30, 155], ['M160 132Q180 136 182 152', 182, 155]],
-  }
+  const id = useId()
+  const [top, bottom] = bars[mood]
+  const hip = 'M50 110L20 120L45 130'
   return (
     <svg viewBox="0 0 212 180" className={`mascot ${className ?? ''}`} data-mood={mood} aria-hidden="true">
       <g>
-        {[72, 106, 140].map((x) => <rect key={x} x={x - 14} y="155" width="28" height="19" rx="9.5" fill={BOTTOM_SKIN} {...edge} />)}
+        {mood === 'sleep' ? (
+          <g><Line d="M146 120H160V168" /><Line d="M146 92H188V168" /><Shoe x={160} y={169} flip /><Shoe x={188} y={169} flip /></g>
+        ) : mood === 'idle' ? (
+          <g><Line d="M90 132L112 168" /><Line d="M122 132L100 168" /><Shoe x={100} y={169} /><Shoe x={112} y={169} flip /></g>
+        ) : (
+          <g><Line d="M88 130V168" /><Line d="M124 130V168" /><Shoe x={88} y={169} /><Shoe x={124} y={169} flip /></g>
+        )}
         <g className="m-bottom">
-          {arms[mood].map(([d, x, y]) => <g key={x}><Limb d={d} /><Hand x={x} y={y} /></g>)}
-          <path d={BOTTOM} fill={BOTTOM_SKIN} {...edge} />
-          <path d={BELLY_SHADE} fill={BOTTOM_SHADE} />
-          <path d={BOTTOM} fill="none" {...edge} />
-          <path d="M54 131C55 124 61 120 68 118" {...ink} stroke="#fff" opacity=".45" />
-          <g fill={BOTTOM_SHADE}><circle cx="150" cy="123" r="4.5" /><circle cx="158" cy="133" r="3" /><circle cx="145" cy="134" r="2.5" /></g>
-          {mood === 'offline' && <path d="M90 112v10M122 112v10" {...ink} strokeWidth="7" />}
-        </g>
-
-        <Mouth mood={mood} />
-
-        <g className="m-top">
+          {mood !== 'sleep' && <Line d={mood === 'oops' ? 'M50 120L26 134L12 116' : hip} />}
+          {mood === 'idle' && <><Line d="M164 114L190 130L193 108" /><Cup x={194} y={97} steam /></>}
+          {mood === 'happy' && <><Line d="M164 110L192 96L190 66" /><Cup x={190} y={53} /></>}
+          {mood === 'oops' && <Line d="M162 114L188 128L202 110" />}
           {mood === 'offline' && (
-            <g fill="#ffe066" {...edge}><rect x="85" y="94" width="11" height="27" rx="4" /><rect x="117" y="94" width="11" height="27" rx="4" /></g>
+            <g>
+              <path d="M193 104C214 124 170 132 186 150C196 160 206 158 210 172" fill="none" stroke={LINE} strokeWidth="3.5" strokeLinecap="round" />
+              <Line d="M164 114L188 128L193 106" />
+              <g fill={PAPER} stroke={LINE} strokeWidth="4" strokeLinejoin="round"><path d="M188 76V66M199 76V66" strokeLinecap="round" /><path d="M182 77H205V88Q205 99 193.5 99T182 88Z" /></g>
+            </g>
           )}
-          <g className="m-tuft" fill="var(--m-tuft)" {...edge}>
-            <path d={QUOTE} transform="translate(30 7) rotate(8 134 42)" /><path d={QUOTE} />
-          </g>
-          {EYES.map(({ x, y, r }) => <circle key={x} cx={x} cy={y} r={r + 9} fill={TOP_SKIN} {...edge} />)}
-          <path d={TOP} fill={TOP_SKIN} {...edge} />
-          <path d={TOP_SHADE} fill="var(--m-top-shade)" />
-          <path d={TOP} fill="none" {...edge} />
-          {EYES.map(({ x, y, r }) => <circle key={x} cx={x} cy={y} r={r + 7} fill={TOP_SKIN} />)}
-          <path d="M42 70C43 59 47 54 54 50" {...ink} stroke="#fff" strokeWidth="6" opacity=".45" />
-          <g fill="var(--m-top-shade)"><circle cx="164" cy="58" r="5" /><circle cx="171" cy="70" r="3.5" /><circle cx="161" cy="71" r="3" /></g>
-          <g fill="var(--m-blush)"><ellipse cx="50" cy="88" rx="9" ry="5.5" /><ellipse cx="155" cy="88" rx="8" ry="5" /></g>
-          <Eyes mood={mood} />
+          <Bar id={`${id}t`} d={bottom} width={38} color={BOTTOM} dots={BOTTOM_DOTS} dotColor="var(--m-bottom-dot)" />
+          <path d={mouths[mood]} fill="none" stroke="var(--m-mouth)" strokeWidth="4.5" strokeLinecap="round" />
         </g>
-
+        <g className="m-top">
+          {/* A quiff made of opening quotation marks. */}
+          <g className="m-tuft" fill={LINE}>
+            {[0, 21].map((x) => <path key={x} transform={`translate(${x} ${x / 7})`} d="M126 40C120 26 126 13 140 10L142 15C137 17 135 20 135 23C142 23 146 28 145 33C144 38 139 41 134 40Z" />)}
+          </g>
+          <Bar id={`${id}s`} d={top} width={50} color={TOP} dots={TOP_DOTS} dotColor="var(--m-top-dot)" />
+          <Face mood={mood} id={id} />
+        </g>
         {mood === 'sleep' && (
-          <g fill="var(--ink)" fontFamily="var(--font-en)" fontWeight="600">
-            <text className="m-z" x="196" y="34" fontSize="26">z</text>
-            <text className="m-z" x="211" y="12" fontSize="19" style={{ animationDelay: '.7s' }}>z</text>
+          <g fill="var(--ink)" fontFamily="var(--font-en)" fontWeight="500">
+            <text className="m-z" x="166" y="56" fontSize="24">z</text>
+            <text className="m-z" x="182" y="36" fontSize="17" style={{ animationDelay: '.9s' }}>z</text>
           </g>
         )}
       </g>
