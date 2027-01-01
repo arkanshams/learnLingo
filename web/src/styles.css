@@ -91,17 +91,38 @@
 @keyframes deal { from { transform: translateY(18px) scale(.94); } }
 .deal { animation: deal .32s cubic-bezier(.3, 1.6, .5, 1); }
 
-/* Mascot */
-.m-top, .m-bottom, .m-arm { transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); transform-box: fill-box; transform-origin: center; }
-.m-eyes { transform-box: fill-box; transform-origin: center; }
+/* Mascot: a chameleon, so each mood has its own skin. Registered colors can be animated. */
+@property --m-skin { syntax: '<color>'; inherits: true; initial-value: #19b98d; }
+@property --m-shade { syntax: '<color>'; inherits: true; initial-value: #0f9674; }
+@property --m-line { syntax: '<color>'; inherits: true; initial-value: #0a5c4b; }
+@property --m-belly { syntax: '<color>'; inherits: true; initial-value: #d8f59a; }
+.mascot { overflow: visible; --m-mark: #ffe066; --m-ridge: #ff7438; --m-blush: #ffa27a; transition: --m-skin .5s, --m-shade .5s, --m-line .5s, --m-belly .5s; }
+.mascot[data-mood='happy'] { --m-skin: #1fc98a; --m-shade: #10a674; --m-belly: #fff0a0; }
+.mascot[data-mood='oops'] { --m-skin: #8a6cf5; --m-shade: #6b4bdc; --m-line: #3d2590; --m-belly: #ddd0ff; --m-blush: #d98cf0; }
+.mascot[data-mood='sleep'] { --m-skin: #4f9be8; --m-shade: #357dcb; --m-line: #1d4a86; --m-belly: #cfe6ff; --m-blush: #a6a0f5; }
+.mascot[data-mood='offline'] { --m-skin: #a497b5; --m-shade: #877a9a; --m-line: #51435f; --m-belly: #e2dae9; --m-ridge: #c9bdd6; --m-mark: #e2dae9; --m-blush: #b9a5c0; }
+.mascot > g { transform-origin: 104px 174px; }
+.m-tail { transform-origin: 132px 150px; }
+.m-head { transform-origin: 110px 104px; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+.m-eye, .m-look { transform-box: fill-box; transform-origin: center; }
+.mascot[data-mood='happy'] .m-head { transform: translateY(-4px) rotate(4deg); }
+.mascot[data-mood='oops'] .m-head { transform: rotate(-6deg); }
+.mascot[data-mood='sleep'] .m-head { transform: translateY(7px) rotate(-4deg); }
+@keyframes m-tint { from { --m-skin: #19b98d; --m-shade: #0f9674; --m-line: #0a5c4b; --m-belly: #d8f59a; } }
 @keyframes m-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
-@keyframes m-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-16px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.06, .92); } }
+@keyframes m-look { 0%, 52%, 78%, 100% { transform: none; } 56%, 74% { transform: translate(5px, -2px); } }
+@keyframes m-look-far { 0%, 60%, 84%, 100% { transform: none; } 64%, 80% { transform: translate(-1px, 4px); } }
+@keyframes m-sway { 50% { transform: rotate(-5deg); } }
+@keyframes m-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-20px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.06, .92); } }
 @keyframes m-wobble { 0%, 100% { transform: none; } 25% { transform: rotate(-5deg); } 60% { transform: rotate(4deg); } }
 @keyframes m-breathe { 50% { transform: scale(1.02, .97); } }
 @keyframes m-zzz { 0% { opacity: 0; transform: translate(0, 6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
-.mascot { overflow: visible; }
-.mascot > g { transform-origin: 70px 118px; }
-.mascot[data-mood='idle'] .m-eyes { animation: m-blink 4.5s infinite; }
+.mascot:not([data-mood='idle']) { animation: m-tint .6s; }
+.mascot[data-mood='idle'] .m-eye { animation: m-blink 4.5s infinite; }
+.mascot[data-mood='idle'] .m-look { animation: m-look 7s ease-in-out infinite; }
+.mascot[data-mood='idle'] .m-look-far { animation-name: m-look-far; }
+.mascot[data-mood='idle'] .m-tail, .mascot[data-mood='happy'] .m-tail { animation: m-sway 3.2s ease-in-out infinite; }
+.mascot[data-mood='happy'] .m-tail { animation-duration: .55s; }
 .mascot[data-mood='happy'] > g { animation: m-hop .55s 2; }
 .mascot[data-mood='oops'] > g { animation: m-wobble .5s; }
 .mascot[data-mood='sleep'] > g { animation: m-breathe 3.4s ease-in-out infinite; }
